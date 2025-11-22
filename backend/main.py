@@ -3,12 +3,12 @@
 from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from typing import List
+from typing import List, Optional  # <-- Use Optional for Python 3.8
 
 # Import all feature modules
 from backend.features import (
     weather, agri_advisor, location_info, mandi_prices, 
-    disease_detection, govt_schemes, tts, chatbot, productivity_booster # <-- NEW IMPORT
+    disease_detection, govt_schemes, tts, chatbot, productivity_booster  # <-- NEW IMPORT
 )
 
 app = FastAPI()
@@ -24,11 +24,11 @@ class ChatRequest(BaseModel):
     language: str = 'en'
 
 class FarmerProfile(BaseModel):
-    gender: str | None = None
-    land_holding_acres: float | None = None
-    is_loanee: bool | None = None
+    gender: Optional[str] = None
+    land_holding_acres: Optional[float] = None
+    is_loanee: Optional[bool] = None
 
-class ExpertAdviceRequest(BaseModel): # <-- NEW MODEL
+class ExpertAdviceRequest(BaseModel):  # <-- NEW MODEL
     crop: str
     crop_stage: str
     problem_description: str
@@ -62,8 +62,6 @@ async def get_expert_advice(request: ExpertAdviceRequest):
         goal=request.goal,
         lang=request.lang
     )
-
-# ... (all other endpoints remain the same) ...
 
 @app.get("/api/v1/crop_recommendation")
 def get_crop_recommendation(city: str = "Udaipur", state: str = "Rajasthan"):
@@ -102,3 +100,4 @@ async def handle_chat(chat_request: ChatRequest):
         history=history_dicts,
         language=chat_request.language
     )
+

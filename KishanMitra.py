@@ -95,48 +95,78 @@ st.title(lang_content["welcome"])
 if st.button("🔊 Read Aloud"):
     play_audio(lang_content["welcome"], lang_content["tts_lang"])
 
+# Initialize session states
+if "fertilizer_rec" not in st.session_state:
+    st.session_state.fertilizer_rec = ""
 
+if "loan_result" not in st.session_state:
+    st.session_state.loan_result = ""
+
+if "calendar_result" not in st.session_state:
+    st.session_state.calendar_result = ""
+
+if "weather_msg" not in st.session_state:
+    st.session_state.weather_msg = "⚠️ Heavy Rain Expected in your region today."
 
 # ------------------ Fertilizer Recommendation ------------------
 st.header(lang_content["fertilizer"])
+
 crop = st.selectbox("Select Crop", ["Wheat", "Rice", "Maize", "Cereals", "Sugarcane", "Potato", "Tomato"])
 soil = st.selectbox("Soil Type", ["Black", "Red", "Sandy", "Brown"])
+
 if st.button("Get Recommendation"):
-    rec = f"For {crop} in {soil} soil, use NPK 20:20:0 at 50kg/acre."
-    st.success(rec)
+    st.session_state.fertilizer_rec = f"For {crop} in {soil} soil, use NPK 20:20:0 at 50kg/acre."
+
+if st.session_state.fertilizer_rec:
+    st.success(st.session_state.fertilizer_rec)
+
     if st.button("🔊 Listen Recommendation"):
-        play_audio(rec, lang_content["tts_lang"])
+        play_audio(st.session_state.fertilizer_rec, lang_content["tts_lang"])
 
 # ------------------ Loan/Subsidy Checker ------------------
 st.header(lang_content["loan"])
+
 age = st.number_input("Enter your age", min_value=18, max_value=80)
 holding = st.selectbox("Land holding (acres)", ["<1", "1-5", ">5"])
+
 if st.button("Check Eligibility"):
-    eligible = "You are eligible for KCC and PM-KISAN schemes."
-    st.info(eligible)
+    st.session_state.loan_result = "You are eligible for KCC and PM-KISAN schemes."
+
+if st.session_state.loan_result:
+    st.info(st.session_state.loan_result)
+
     if st.button("🔊 Listen Eligibility"):
-        play_audio(eligible, lang_content["tts_lang"])
+        play_audio(st.session_state.loan_result, lang_content["tts_lang"])
 
 # ------------------ Weather Alerts ------------------
 st.header(lang_content["weather_alert"])
+
 today = datetime.now().strftime("%d-%m-%Y")
 st.write(f"Today's Date: {today}")
-st.warning("⚠️ Heavy Rain Expected in your region today.")
+
+st.warning(st.session_state.weather_msg)
+
+if st.button("🔊 Listen Weather Alert"):
+    play_audio(st.session_state.weather_msg, lang_content["tts_lang"])
 
 # ------------------ Crop Calendar ------------------
 st.header(lang_content["crop_calendar"])
+
 season = st.selectbox("Choose Season", ["Rabi", "Kharif", "Zaid"])
+
 if st.button("Show Calendar"):
-    calendar = f"For {season}, sow Wheat, Mustard, and Barley."
-    st.success(calendar)
+    st.session_state.calendar_result = f"For {season}, sow Wheat, Mustard, and Barley."
+
+if st.session_state.calendar_result:
+    st.success(st.session_state.calendar_result)
+
     if st.button("🔊 Listen Calendar"):
-        play_audio(calendar, lang_content["tts_lang"])
-
-
+        play_audio(st.session_state.calendar_result, lang_content["tts_lang"])
 
 # ------------------ Mandi Prices ------------------
-st.subheader(['price_info'])
-mandi_data ={
+st.subheader("Mandi Prices")
+
+mandi_data = {
     "wheat": "₹2200/qtl",
     "rice": "₹1800/qtl",
     "mustard": "₹5500/qtl",
@@ -161,11 +191,11 @@ mandi_data ={
     "carrot": "₹1100/qtl",
     "cabbage": "₹850/qtl",
     "peas": "₹1400/qtl"
-
 }
+
 st.table(mandi_data)
+
 # ------------------ Footer ------------------
 st.markdown("---")
 st.markdown("Made with ❤️ for Indian Farmers - KrishiMitra")
-
 

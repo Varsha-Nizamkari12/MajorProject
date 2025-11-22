@@ -1,0 +1,12 @@
+streamlit
+opencv-python
+numpy
+pandas
+scikit-learn
+matplotlib
+plotly
+joblib
+pillow
+flask
+flask-cors
+
